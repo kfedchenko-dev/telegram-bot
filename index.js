@@ -264,26 +264,36 @@ bot.on('text', requireAccess, (ctx, next) => {
   next();
 });
 
+// Облако (Railway, Render) — проверку подключения пропускаем
+const isCloud = process.env.RAILWAY_ENVIRONMENT || process.env.RENDER;
+
 // Запуск
 (async () => {
-  if (proxyUrl) {
-    const portOk = await isProxyPortOpen(proxyUrl);
-    if (!portOk) {
-      console.error('\n⚠️  Порт прокси недоступен. Запущен ли VPN? Проверьте порт в настройках.\n');
-      showProxyHelp('ECONNREFUSED');
+  if (!isCloud) {
+    if (proxyUrl) {
+      const portOk = await isProxyPortOpen(proxyUrl);
+      if (!portOk) {
+        console.error('\n⚠️  Порт прокси недоступен. Запущен ли VPN? Проверьте порт в настройках.\n');
+        showProxyHelp('ECONNREFUSED');
+        return;
+      }
+    }
+    const result = await checkConnection();
+    if (!result.ok) {
+      showProxyHelp(result.code);
       return;
     }
-  }
-  const result = await checkConnection();
-  if (!result.ok) {
-    showProxyHelp(result.code);
-    return;
   }
   try {
     await bot.launch();
     console.log('Бот «Журнал» запущен');
   } catch (err) {
-    showProxyHelp(err.code || err.errno);
+    if (isCloud) {
+      console.error('Ошибка запуска:', err.message);
+    } else {
+      showProxyHelp(err.code || err.errno);
+    }
+    process.exit(1);
   }
 })();
 
