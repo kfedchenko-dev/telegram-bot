@@ -1,0 +1,19 @@
+{
+  "name": "zhurnal-finance-bot",
+  "version": "1.0.0",
+  "description": "Журнал — приватный бот для учёта семейных финансов",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js"
+  },
+  "keywords": ["telegram", "bot", "finance", "journal"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "telegraf": "^4.16.3",
+    "dotenv": "^16.4.5",
+    "https-proxy-agent": "^7.0.2",
+    "socks-proxy-agent": "^8.0.4"
+  }
+}
